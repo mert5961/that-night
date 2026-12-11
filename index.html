@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#120a12" />
+  <title>✦</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root { --rose: #ff9ec4; --ink: #fff7fb; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #120a12; color: var(--ink); overflow: hidden;
+      font-family: 'Cormorant Garamond', Georgia, serif; -webkit-user-select: none; user-select: none; }
+    #stage { position: fixed; inset: 0; }
+    #video, #still, #gl, #dbg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #video, #still { object-fit: cover; }
+    #video.mirror { transform: scaleX(-1); }
+    #dbg { pointer-events: none; display: none; }
+    body.debug #dbg { display: block; }
+    /* soft vignette so the scene feels like a memory */
+    #stage::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 55%, rgba(18,6,14,.55) 100%);
+      opacity: 0; transition: opacity 1.2s; }
+    body.found #stage::after { opacity: 1; }
+
+    #intro { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; z-index: 10;
+      background: radial-gradient(circle at 50% 40%, #3a1830 0%, #120a12 70%); transition: opacity .8s, visibility .8s; }
+    #intro.gone { opacity: 0; visibility: hidden; }
+    #intro h1 { font-weight: 500; font-style: italic; font-size: 44px; margin: 0 0 8px; letter-spacing: .5px; }
+    #intro p { margin: 0 0 36px; opacity: .7; font-size: 19px; }
+    #start { font: inherit; font-size: 20px; color: #120a12; background: var(--rose); border: 0; border-radius: 999px;
+      padding: 14px 34px; box-shadow: 0 0 40px rgba(255,158,196,.45); cursor: pointer; }
+    #loading { font-size: 14px; opacity: .55; margin-top: 18px; transition: opacity .5s; }
+    #loading.done { opacity: 0; }
+    .pulse { animation: pulse 2.4s ease-in-out infinite; }
+    @keyframes pulse { 50% { transform: scale(1.05); box-shadow: 0 0 60px rgba(255,158,196,.7); } }
+
+    #hint { position: fixed; left: 0; right: 0; bottom: calc(40px + env(safe-area-inset-bottom)); text-align: center;
+      font-size: 21px; font-style: italic; text-shadow: 0 1px 12px rgba(0,0,0,.8); transition: opacity .6s; z-index: 5; }
+    body.found #hint { opacity: 0; }
+    #caption { position: fixed; left: 0; right: 0; bottom: calc(34px + env(safe-area-inset-bottom)); text-align: center; z-index: 5;
+      opacity: 0; transform: translateY(10px); transition: opacity 1.4s .5s, transform 1.4s .5s; text-shadow: 0 1px 14px rgba(0,0,0,.9); }
+    body.found #caption { opacity: 1; transform: none; }
+    #title { font-size: 15px; letter-spacing: 4px; text-transform: uppercase; opacity: .75; }
+    #message { font-size: 27px; font-style: italic; margin-top: 4px; padding: 0 24px; }
+
+    #flip { position: fixed; top: calc(14px + env(safe-area-inset-top)); right: 14px; z-index: 6; width: 44px; height: 44px;
+      border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(0,0,0,.25); color: #fff; font-size: 20px;
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+    #stats { position: fixed; top: 10px; left: 10px; z-index: 6; font: 12px ui-monospace, monospace; display: none;
+      background: rgba(0,0,0,.5); padding: 4px 8px; border-radius: 6px; }
+    body.debug #stats { display: block; }
+
+    .heart { position: absolute; z-index: 4; color: var(--rose); pointer-events: none; opacity: 0;
+      text-shadow: 0 0 12px rgba(255,120,170,.9); animation: burst 1.9s cubic-bezier(.15,.7,.3,1) forwards; }
+    @keyframes burst {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(.3); }
+      15% { opacity: 1; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--r)) scale(1.1); }
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <video id="video" playsinline muted></video>
+    <img id="still" hidden alt="" />
+    <canvas id="dbg"></canvas>
+  </div>
+
+  <div id="hint">kolyeni kameraya göster ✦</div>
+  <div id="caption"><div id="title"></div><div id="message"></div></div>
+  <button id="flip" aria-label="Kamerayı çevir">⟲</button>
+  <div id="stats"></div>
+
+  <div id="intro">
+    <div>
+      <h1>bir anı var</h1>
+      <p>kolyende saklı</p>
+      <button id="start" class="pulse">aç ✦</button>
+      <div id="loading">yükleniyor…</div>
+    </div>
+  </div>
+
+  <script src="./vendor/cv.js"></script>
+  <script src="./vendor/aruco.js"></script>
+  <script src="./vendor/apriltag_16h5.js"></script>
+  <script src="./vendor/svd.js"></script>
+  <script src="./vendor/posit1.js"></script>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
