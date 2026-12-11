@@ -14,7 +14,7 @@ export const CONFIG = {
   sceneOffset: [0, 0.2, 0.6], // x right, y up, z toward the camera
 
   // Text shown under the scene. Write your own!
-  title: 'that night ✦',
+  title: 'o gece ~',
   message: 'Bu akşamı hatırlıyor musun?',
 
   // Start with the selfie camera (she wears it and looks at herself).

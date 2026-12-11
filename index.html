@@ -3,82 +3,156 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-  <meta name="theme-color" content="#120a12" />
-  <title>✦</title>
+  <meta name="theme-color" content="#bfe3ef" />
+  <title>denizden bir anı</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,400&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&display=swap" rel="stylesheet" />
   <style>
-    :root { --rose: #ff9ec4; --ink: #fff7fb; }
+    :root {
+      --sky: #cfeaf2; --sea: #3d8fc2; --deep: #1f5f8f; --navy: #1d3b5a;
+      --foam: #f6f1e3; --sun: #ffd46e; --coral: #e8573c;
+    }
     * { box-sizing: border-box; }
-    html, body { margin: 0; height: 100%; background: #120a12; color: var(--ink); overflow: hidden;
-      font-family: 'Cormorant Garamond', Georgia, serif; -webkit-user-select: none; user-select: none; }
-    #stage { position: fixed; inset: 0; }
+    html, body { margin: 0; height: 100%; background: var(--sky); color: var(--navy); overflow: hidden;
+      font-family: 'Caveat', 'Comic Sans MS', cursive; -webkit-user-select: none; user-select: none; }
+    #stage { position: fixed; inset: 0; background: #0c2233; }
     #video, #still, #gl, #dbg { position: absolute; inset: 0; width: 100%; height: 100%; }
     #video, #still { object-fit: cover; }
     #video.mirror { transform: scaleX(-1); }
     #dbg { pointer-events: none; display: none; }
     body.debug #dbg { display: block; }
-    /* soft vignette so the scene feels like a memory */
+    /* sea-glass tint around the edges once the memory appears */
     #stage::after { content: ''; position: absolute; inset: 0; pointer-events: none;
-      background: radial-gradient(ellipse at center, transparent 55%, rgba(18,6,14,.55) 100%);
-      opacity: 0; transition: opacity 1.2s; }
+      background: radial-gradient(ellipse at center, transparent 50%, rgba(31,95,143,.45) 100%);
+      opacity: 0; transition: opacity 1.4s; }
     body.found #stage::after { opacity: 1; }
 
-    #intro { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; z-index: 10;
-      background: radial-gradient(circle at 50% 40%, #3a1830 0%, #120a12 70%); transition: opacity .8s, visibility .8s; }
+    /* paper grain over everything: makes it feel painted */
+    #grain { position: fixed; inset: 0; pointer-events: none; z-index: 20; opacity: .16; mix-blend-mode: multiply; }
+
+    /* ---------- painted waves ---------- */
+    .waves { position: absolute; left: 0; right: 0; bottom: 0; height: 34vh; pointer-events: none; overflow: hidden; }
+    .waves svg { position: absolute; left: -10%; width: 120%; height: 100%; stroke: var(--foam); stroke-width: 5; stroke-linejoin: round; overflow: visible; }
+    .waves .w2 { left: -32%; width: 150%; }
+    .waves .w3 { left: -18%; width: 105%; }
+    .waves .w1 { animation: sway 7s ease-in-out infinite; bottom: -2vh; }
+    .waves .w2 { animation: sway 9s ease-in-out infinite reverse; bottom: -6vh; }
+    .waves .w3 { animation: sway 6s ease-in-out infinite; bottom: -11vh; }
+    @keyframes sway { 50% { transform: translateX(4%) translateY(1.2vh); } }
+    #arWaves { position: fixed; z-index: 3; height: 18vh; transform: translateY(9vh); transition: transform 1.6s cubic-bezier(.2,.8,.2,1); opacity: .92; }
+    body.found #arWaves { transform: translateY(0); }
+
+    /* ---------- intro ---------- */
+    #intro { position: fixed; inset: 0; z-index: 10; text-align: center; transition: opacity 1s, visibility 1s;
+      background: linear-gradient(#bfe3ef 0%, #e3f3f1 48%, #fbf3dc 62%); }
     #intro.gone { opacity: 0; visibility: hidden; }
-    #intro h1 { font-weight: 500; font-style: italic; font-size: 44px; margin: 0 0 8px; letter-spacing: .5px; }
-    #intro p { margin: 0 0 36px; opacity: .7; font-size: 19px; }
-    #start { font: inherit; font-size: 20px; color: #120a12; background: var(--rose); border: 0; border-radius: 999px;
-      padding: 14px 34px; box-shadow: 0 0 40px rgba(255,158,196,.45); cursor: pointer; }
-    #loading { font-size: 14px; opacity: .55; margin-top: 18px; transition: opacity .5s; }
+    #sun { position: absolute; top: 9vh; right: 14vw; width: 90px; height: 90px; border-radius: 50%;
+      background: radial-gradient(circle, #fff3c4 0%, var(--sun) 55%, rgba(255,212,110,0) 72%); filter: blur(.5px); }
+    .cloud { position: absolute; background: #fff; border-radius: 50px; opacity: .85; filter: blur(1px); animation: drift 40s linear infinite; }
+    .cloud::before, .cloud::after { content: ''; position: absolute; background: #fff; border-radius: 50%; }
+    .cloud::before { width: 55%; height: 160%; left: 12%; top: -70%; }
+    .cloud::after { width: 40%; height: 130%; right: 14%; top: -45%; }
+    @keyframes drift { from { transform: translateX(-30vw); } to { transform: translateX(130vw); } }
+    #introText { position: absolute; left: 0; right: 0; top: 24vh; }
+    #intro h1 { font-weight: 700; font-size: 58px; margin: 0; line-height: 1; transform: rotate(-2deg); }
+    #intro p { margin: 10px 0 30px; font-size: 26px; opacity: .75; }
+    #start { font: inherit; font-weight: 700; font-size: 28px; color: var(--foam); background: var(--coral);
+      border: 3px solid var(--navy); border-radius: 46% 54% 50% 50% / 60% 50% 50% 40%;
+      padding: 10px 34px 12px; box-shadow: 4px 5px 0 var(--navy); cursor: pointer; animation: bob 3s ease-in-out infinite; }
+    #start:active { transform: translate(3px, 4px); box-shadow: 1px 1px 0 var(--navy); }
+    @keyframes bob { 50% { transform: translateY(-6px) rotate(-2deg); } }
+    #loading { font-size: 20px; opacity: .6; margin-top: 16px; transition: opacity .5s; }
     #loading.done { opacity: 0; }
-    .pulse { animation: pulse 2.4s ease-in-out infinite; }
-    @keyframes pulse { 50% { transform: scale(1.05); box-shadow: 0 0 60px rgba(255,158,196,.7); } }
+    .swimmer { position: absolute; width: 46px; animation: swim 14s linear infinite; }
+    .swimmer svg { width: 100%; animation: wiggle .9s ease-in-out infinite; transform-origin: 60% 50%; }
+    @keyframes swim { from { transform: translateX(-15vw); } to { transform: translateX(115vw); } }
+    @keyframes wiggle { 50% { transform: rotate(6deg) translateY(-3px); } }
 
-    #hint { position: fixed; left: 0; right: 0; bottom: calc(40px + env(safe-area-inset-bottom)); text-align: center;
-      font-size: 21px; font-style: italic; text-shadow: 0 1px 12px rgba(0,0,0,.8); transition: opacity .6s; z-index: 5; }
+    /* ---------- AR text ---------- */
+    #hint { position: fixed; left: 0; right: 0; bottom: calc(52px + env(safe-area-inset-bottom)); text-align: center; z-index: 5;
+      font-size: 30px; font-weight: 700; color: var(--foam); text-shadow: 0 2px 0 var(--navy), 0 0 18px rgba(13,40,60,.8); transition: opacity .6s; }
     body.found #hint { opacity: 0; }
-    #caption { position: fixed; left: 0; right: 0; bottom: calc(34px + env(safe-area-inset-bottom)); text-align: center; z-index: 5;
-      opacity: 0; transform: translateY(10px); transition: opacity 1.4s .5s, transform 1.4s .5s; text-shadow: 0 1px 14px rgba(0,0,0,.9); }
-    body.found #caption { opacity: 1; transform: none; }
-    #title { font-size: 15px; letter-spacing: 4px; text-transform: uppercase; opacity: .75; }
-    #message { font-size: 27px; font-style: italic; margin-top: 4px; padding: 0 24px; }
+    #caption { position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); z-index: 5; text-align: center;
+      background: var(--foam); border: 3px solid var(--navy); border-radius: 18px 22px 16px 24px; box-shadow: 4px 5px 0 var(--navy);
+      padding: 6px 22px 10px; max-width: 86vw; opacity: 0; transform: translate(-50%, 30px) rotate(-1.5deg);
+      transition: opacity 1.2s .6s, transform 1.2s .6s cubic-bezier(.2,1.4,.4,1); }
+    body.found #caption { opacity: 1; transform: translate(-50%, 0) rotate(-1.5deg); }
+    #title { font-size: 20px; color: var(--sea); font-weight: 700; }
+    #message { font-size: 31px; font-weight: 700; line-height: 1.05; }
 
-    #flip { position: fixed; top: calc(14px + env(safe-area-inset-top)); right: 14px; z-index: 6; width: 44px; height: 44px;
-      border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(0,0,0,.25); color: #fff; font-size: 20px;
-      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
-    #stats { position: fixed; top: 10px; left: 10px; z-index: 6; font: 12px ui-monospace, monospace; display: none;
+    #flip { position: fixed; top: calc(14px + env(safe-area-inset-top)); right: 14px; z-index: 6; width: 48px; height: 48px;
+      border-radius: 50%; border: 3px solid var(--navy); background: var(--foam); color: var(--navy); font-size: 22px; box-shadow: 2px 3px 0 var(--navy); }
+    #stats { position: fixed; top: 10px; left: 10px; z-index: 6; font: 12px ui-monospace, monospace; display: none; color: #fff;
       background: rgba(0,0,0,.5); padding: 4px 8px; border-radius: 6px; }
     body.debug #stats { display: block; }
 
-    .heart { position: absolute; z-index: 4; color: var(--rose); pointer-events: none; opacity: 0;
-      text-shadow: 0 0 12px rgba(255,120,170,.9); animation: burst 1.9s cubic-bezier(.15,.7,.3,1) forwards; }
-    @keyframes burst {
-      0% { opacity: 0; transform: translate(-50%, -50%) scale(.3); }
+    /* ---------- bubbles + fish that burst out of the pendant ---------- */
+    .bubble { position: absolute; z-index: 4; pointer-events: none; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,.9); background: radial-gradient(circle at 32% 30%, #fff 0 14%, rgba(255,255,255,.15) 16%, rgba(160,220,255,.12) 70%);
+      transform: translate(-50%, -50%); animation: rise var(--t, 2.6s) ease-out forwards; }
+    @keyframes rise {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(.2); }
       15% { opacity: 1; }
-      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--r)) scale(1.1); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1); }
+    }
+    .fish { position: absolute; z-index: 4; width: 44px; pointer-events: none; opacity: 0;
+      animation: dart 2.4s cubic-bezier(.2,.7,.3,1) forwards; }
+    .fish svg { width: 100%; animation: wiggle .5s ease-in-out infinite; }
+    @keyframes dart {
+      0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) scale(.3); }
+      12% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--a)) scale(1); }
     }
   </style>
 </head>
 <body>
+  <!-- painted-paper grain -->
+  <svg id="grain" width="100%" height="100%"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .3  0 0 0 0 .25  0 0 0 .9 0"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+
+  <!-- reusable shapes -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <symbol id="fishR" viewBox="0 0 64 36"><path d="M8 18 C18 2 40 2 50 18 C40 34 18 34 8 18Z" fill="#e8573c" stroke="#1d3b5a" stroke-width="3"/><path d="M50 18 L62 6 L60 18 L62 30Z" fill="#ff9a5a" stroke="#1d3b5a" stroke-width="3" stroke-linejoin="round"/><circle cx="19" cy="15" r="3" fill="#1d3b5a"/><path d="M28 10 Q33 18 28 26" stroke="#ffd46e" stroke-width="3" fill="none"/></symbol>
+      <symbol id="fishB" viewBox="0 0 64 36"><path d="M8 18 C18 4 40 4 50 18 C40 32 18 32 8 18Z" fill="#7cc6e8" stroke="#1d3b5a" stroke-width="3"/><path d="M50 18 L62 8 L60 18 L62 28Z" fill="#3d8fc2" stroke="#1d3b5a" stroke-width="3" stroke-linejoin="round"/><circle cx="19" cy="16" r="3" fill="#1d3b5a"/></symbol>
+      <symbol id="fishY" viewBox="0 0 64 36"><path d="M10 18 C18 6 38 6 48 18 C38 30 18 30 10 18Z" fill="#ffd46e" stroke="#1d3b5a" stroke-width="3"/><path d="M48 18 L60 9 L58 18 L60 27Z" fill="#e8573c" stroke="#1d3b5a" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="16" r="2.6" fill="#1d3b5a"/></symbol>
+      <symbol id="wave" viewBox="0 0 1200 200" preserveAspectRatio="none"><path d="M0 60 Q75 10 150 60 T300 60 T450 60 T600 60 T750 60 T900 60 T1050 60 T1200 60 V200 H0Z"/></symbol>
+    </defs>
+  </svg>
+
   <div id="stage">
     <video id="video" playsinline muted></video>
     <img id="still" hidden alt="" />
     <canvas id="dbg"></canvas>
   </div>
 
-  <div id="hint">kolyeni kameraya göster ✦</div>
+  <div class="waves" id="arWaves">
+    <svg class="w1" style="fill:#7cc6e8"><use href="#wave"/></svg>
+    <svg class="w2" style="fill:#3d8fc2"><use href="#wave"/></svg>
+    <svg class="w3" style="fill:#1f5f8f"><use href="#wave"/></svg>
+  </div>
+
+  <div id="hint">kolyeni kameraya göster ~</div>
   <div id="caption"><div id="title"></div><div id="message"></div></div>
   <button id="flip" aria-label="Kamerayı çevir">⟲</button>
   <div id="stats"></div>
 
   <div id="intro">
-    <div>
-      <h1>bir anı var</h1>
+    <div id="sun"></div>
+    <div class="cloud" style="top:7vh;width:120px;height:34px;animation-duration:55s"></div>
+    <div class="cloud" style="top:16vh;width:80px;height:24px;animation-duration:38s;animation-delay:-20s"></div>
+    <div id="introText">
+      <h1>denizden bir anı</h1>
       <p>kolyende saklı</p>
-      <button id="start" class="pulse">aç ✦</button>
-      <div id="loading">yükleniyor…</div>
+      <button id="start">aç!</button>
+      <div id="loading">dalgalar geliyor…</div>
+    </div>
+    <div class="waves" style="height:38vh">
+      <svg class="w1" style="fill:#9fd6ec"><use href="#wave"/></svg>
+      <div class="swimmer" style="bottom:20vh"><svg viewBox="0 0 64 36" style="transform:scaleX(-1)"><use href="#fishR"/></svg></div>
+      <svg class="w2" style="fill:#3d8fc2"><use href="#wave"/></svg>
+      <div class="swimmer" style="bottom:9vh;animation-duration:19s;animation-delay:-7s;width:34px"><svg viewBox="0 0 64 36" style="transform:scaleX(-1)"><use href="#fishY"/></svg></div>
+      <svg class="w3" style="fill:#1f5f8f"><use href="#wave"/></svg>
     </div>
   </div>
 

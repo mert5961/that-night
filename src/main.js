@@ -108,23 +108,44 @@ function updatePose(M, now) {
   lastSeen = now;
 }
 
-function hearts(x, y) {
-  const glyphs = ['❤', '♥', '✦', '❣', '✧'];
-  for (let i = 0; i < 18; i++) {
-    const h = document.createElement('span');
-    h.className = 'heart';
-    h.textContent = glyphs[i % glyphs.length];
-    const a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 160;
-    h.style.left = x + 'px'; h.style.top = y + 'px';
-    h.style.setProperty('--dx', Math.cos(a) * d + 'px');
-    h.style.setProperty('--dy', Math.sin(a) * d - 60 + 'px');
-    h.style.setProperty('--r', (Math.random() * 80 - 40) + 'deg');
-    h.style.fontSize = 14 + Math.random() * 18 + 'px';
-    h.style.animationDelay = Math.random() * 0.25 + 's';
-    stage.appendChild(h);
-    setTimeout(() => h.remove(), 2200);
-  }
+function bubble(x, y, size, dx, dy, t) {
+  const b = document.createElement('span');
+  b.className = 'bubble';
+  b.style.left = x + 'px'; b.style.top = y + 'px';
+  b.style.width = b.style.height = size + 'px';
+  b.style.setProperty('--dx', dx + 'px'); b.style.setProperty('--dy', dy + 'px'); b.style.setProperty('--t', t + 's');
+  stage.appendChild(b);
+  setTimeout(() => b.remove(), t * 1000 + 100);
 }
+
+// the memory "splashes" out of the pendant: bubbles + a little school of fish
+function splash(x, y) {
+  for (let i = 0; i < 22; i++) {
+    const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 150;
+    setTimeout(() => bubble(x, y, 8 + Math.random() * 26, Math.cos(a) * d, Math.sin(a) * d - 140 - Math.random() * 120, 2 + Math.random()), Math.random() * 400);
+  }
+  const kinds = ['fishR', 'fishB', 'fishY', 'fishR', 'fishB', 'fishY', 'fishR'];
+  kinds.forEach((k, i) => {
+    const a = (i / kinds.length) * Math.PI * 2 + Math.random() * 0.5, d = 170 + Math.random() * 120;
+    const f = document.createElement('div');
+    f.className = 'fish';
+    f.innerHTML = `<svg viewBox="0 0 64 36"><use href="#${k}"/></svg>`;
+    f.style.left = x + 'px'; f.style.top = y + 'px';
+    f.style.width = 30 + Math.random() * 22 + 'px';
+    f.style.setProperty('--dx', Math.cos(a) * d + 'px'); f.style.setProperty('--dy', Math.sin(a) * d + 'px');
+    f.style.setProperty('--a', (a * 180 / Math.PI + 180) + 'deg'); // fish art faces left
+    f.style.animationDelay = 0.1 + Math.random() * 0.3 + 's';
+    stage.appendChild(f);
+    setTimeout(() => f.remove(), 3000);
+  });
+}
+
+// while the memory is showing, bubbles keep drifting up from the pendant
+const center = { x: 0, y: 0 };
+setInterval(() => {
+  if (!shown || document.hidden) return;
+  bubble(center.x + (Math.random() - 0.5) * 120, center.y, 6 + Math.random() * 14, (Math.random() - 0.5) * 60, -220 - Math.random() * 200, 3 + Math.random() * 1.5);
+}, 450);
 
 let frames = 0, fpsT = performance.now(), fps = 0, detMs = 0;
 function tick(now) {
@@ -136,10 +157,10 @@ function tick(now) {
       streak++;
       updatePose(poseFromCorners(pts), now);
       if (DEBUG) drawCorners(pts);
+      center.x = pts.reduce((a, p) => a + p.x, 0) / 4; center.y = pts.reduce((a, p) => a + p.y, 0) / 4;
       if (!shown && streak >= 3 && splatReady) {
         shown = true;
-        const cx = pts.reduce((a, p) => a + p.x, 0) / 4, cy = pts.reduce((a, p) => a + p.y, 0) / 4;
-        if (!everShown) hearts(cx, cy);
+        splash(center.x, center.y);
         everShown = true;
         document.body.classList.add('found');
       }
